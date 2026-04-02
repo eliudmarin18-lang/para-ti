@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para Ti 💖</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    overflow:hidden;
+    font-family:'Segoe UI', sans-serif;
+    background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+}
+
+/* INTRO */
+#intro{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:black;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:999;
+    animation:fadeOut 3s 3s forwards;
+}
+
+#intro h1{
+    font-size:40px;
+    animation:zoom 2s ease;
+}
+
+@keyframes fadeOut{
+    to{opacity:0; visibility:hidden;}
+}
+
+@keyframes zoom{
+    from{transform:scale(0);}
+    to{transform:scale(1);}
+}
+
+/* GALERIA */
+#galeria{
+    position:relative;
+    width:100%;
+    height:100%;
+}
+
+/* FOTOS */
+.foto{
+    position:absolute;
+    width:150px;
+    height:150px;
+    border-radius:20px;
+    overflow:hidden;
+    cursor:pointer;
+    border:4px solid white;
+    box-shadow:0 10px 25px rgba(0,0,0,0.4);
+    transition:all 0.3s;
+    animation:flotar 6s infinite ease-in-out;
+}
+
+/* BRILLO */
+.foto::after{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-100%;
+    width:100%;
+    height:100%;
+    background:linear-gradient(120deg,transparent,rgba(255,255,255,0.6),transparent);
+    transition:0.5s;
+}
+
+.foto:hover::after{
+    left:100%;
+}
+
+/* FLORES */
+.foto::before{
+    content:"🌸";
+    position:absolute;
+    top:-10px;
+    left:-5px;
+}
+
+.foto:hover{
+    transform:scale(1.2) rotate(2deg);
+    z-index:10;
+}
+
+.foto img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+@keyframes flotar{
+    0%{transform:translateY(0);}
+    50%{transform:translateY(-12px);}
+    100%{transform:translateY(0);}
+}
+
+/* MENSAJE */
+#mensaje{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    display:none;
+    text-align:center;
+    box-shadow:0 0 30px rgba(0,0,0,0.3);
+}
+
+#mensaje p{
+    font-size:20px;
+}
+
+#mensaje button{
+    margin-top:15px;
+    padding:10px 20px;
+    border:none;
+    background:#ff758c;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+/* BOTONES */
+#btnMusica, #btnCompartir{
+    position:fixed;
+    right:10px;
+    border:none;
+    padding:10px;
+    border-radius:10px;
+    cursor:pointer;
+    color:white;
+}
+
+#btnMusica{
+    top:10px;
+    background:#ff758c;
+}
+
+#btnCompartir{
+    top:60px;
+    background:#6a5acd;
+}
+
+/* PETALOS */
+.petalo{
+    position:fixed;
+    top:-10px;
+    font-size:20px;
+    animation:caer linear infinite;
+}
+
+@keyframes caer{
+    to{
+        transform:translateY(110vh) rotate(360deg);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+    <h1>Para alguien muy especial 💖</h1>
+</div>
+
+<!-- MUSICA -->
+<audio id="musica" loop>
+    <source src="music/besos.mp3" type="audio/mpeg">
+</audio>
+
+<button id="btnMusica" onclick="toggleMusica()">🎵 Música</button>
+<button id="btnCompartir" onclick="compartir()">📱 Compartir</button>
+
+<div id="galeria"></div>
+
+<div id="mensaje">
+    <p id="texto"></p>
+    <button onclick="cerrarMensaje()">Cerrar</button>
+</div>
+
+<script>
+
+// IMAGENES
+const imagenes = [
+"img/img1.jpg","img/img2.jpg","img/img3.jpeg","img/img4.jpeg","img/img5.jpeg",
+"img/img6.jpeg","img/img7.jpeg","img/img8.jpeg","img/img9.jpeg","img/img10.jpeg",
+"img/img11.jpeg","img/img12.jpeg","img/img13.jpeg","img/img14.jpeg","img/img15.jpeg"
+];
+
+// MENSAJES
+const mensajes = [
+"Eres y serás lo mejor que me ha pasado 💖",
+"Amo cada parte de tu ser 🌸",
+"La segunda cita fuimos a Tlaxcala llevabas una flada negra y una blusa azul💙",
+"Te llevé una rosa en la segunda cita 🌹",
+"Me moría de miedo con mi familia el dia que te presente",
+"Eres la mujer que quiero 💖",
+"Sin importar la distancia te quiero a ti",
+"No sales de mi cabeza",
+"Estar contigo no tiene precio",
+"Te necesito 💞",
+"Amo todo de ti",
+"Tu voz la adoro🎶",
+"si aun queda un poco de ese cariño que nos teniamos le mando un hola💌",
+"Detenías mi tiempo ⏳",
+"El mejor 14 de febrero lo pase contigo💘"
+];
+
+// POSICIONES
+const posiciones = [
+[10,10],[30,15],[50,10],[70,20],[20,40],
+[40,35],[60,40],[80,35],[10,70],[30,65],
+[50,70],[70,60],[85,75],[60,85],[30,85]
+];
+
+const galeria = document.getElementById("galeria");
+mensajes.sort(() => Math.random() - 0.5);
+
+// CREAR COLLAGE
+imagenes.forEach((img,i)=>{
+    const div=document.createElement("div");
+    div.className="foto";
+
+    const pos=posiciones[i];
+    div.style.top=pos[1]+"%";
+    div.style.left=pos[0]+"%";
+    div.style.transform=`rotate(${Math.random()*10-5}deg)`;
+
+    div.innerHTML=`<img src="${img}">`;
+
+    div.onclick=()=>mostrarMensaje(mensajes[i % mensajes.length]);
+
+    galeria.appendChild(div);
+});
+
+// MENSAJES
+function mostrarMensaje(t){
+    document.getElementById("texto").innerHTML=t;
+    document.getElementById("mensaje").style.display="block";
+}
+function cerrarMensaje(){
+    document.getElementById("mensaje").style.display="none";
+}
+
+// MUSICA
+function toggleMusica(){
+    const audio=document.getElementById("musica");
+    audio.paused ? audio.play() : audio.pause();
+}
+document.body.addEventListener("click",()=>{
+    document.getElementById("musica").play();
+},{once:true});
+
+// COMPARTIR
+function compartir(){
+    if(navigator.share){
+        navigator.share({
+            title:"Para Ti 💖",
+            text:"Mira esto ❤️",
+            url:window.location.href
+        });
+    }else{
+        alert("Copia el link manualmente 💌");
+    }
+}
+
+// PETALOS
+function crearPetalo(){
+    const petalo=document.createElement("div");
+    petalo.className="petalo";
+    petalo.innerHTML="🌸";
+
+    petalo.style.left=Math.random()*100+"vw";
+    petalo.style.animationDuration=(5+Math.random()*5)+"s";
+
+    document.body.appendChild(petalo);
+
+    setTimeout(()=>petalo.remove(),10000);
+}
+setInterval(crearPetalo,500);
+
+</script>
+
+</body>
+</html>
